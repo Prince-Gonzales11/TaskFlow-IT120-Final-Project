@@ -1,0 +1,18 @@
+# =============================================================================
+# Development override — live code reloading with a BIND MOUNT
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#
+# Your project folder is mounted into the container at /app, so any change you
+# save on your computer is visible inside the container immediately and the
+# Django development server reloads automatically. (Use the normal
+# docker-compose.yml alone for the "production-like" demonstration.)
+# =============================================================================
+services:
+  web:
+    entrypoint: ["sh", "/app/entrypoint.sh"]
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    environment:
+      DJANGO_DEBUG: "true"
+    volumes:
+      - ./:/app        # bind mount: host folder -> container folder

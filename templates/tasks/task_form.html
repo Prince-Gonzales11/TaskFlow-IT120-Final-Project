@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}New Task{% else %}Edit Task{% endif %}{% endblock %}
+{% block heading %}{% if is_new %}Create a new task{% else %}Edit task{% endif %}{% endblock %}
+{% block subtitle %}<div class="subtitle">{% if is_new %}The assignee will be notified automatically.{% else %}Everyone involved will be notified about your changes.{% endif %}</div>{% endblock %}
+{% block content %}
+<div class="card" style="max-width:760px">
+  <form method="post" class="form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<ul class="messages"><li class="error">{{ form.non_field_errors|join:" " }}</li></ul>{% endif %}
+    {% include "partials/field.html" with field=form.title %}
+    {% include "partials/field.html" with field=form.description %}
+    <div class="form-row">
+      {% include "partials/field.html" with field=form.status %}
+      {% include "partials/field.html" with field=form.priority %}
+    </div>
+    <div class="form-row">
+      {% include "partials/field.html" with field=form.assigned_to %}
+      {% include "partials/field.html" with field=form.due_date %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{% if is_new %}Create task{% else %}Save changes{% endif %}</button>
+      <a class="btn btn-ghost" href="{% if task %}{{ task.get_absolute_url }}{% else %}{% url 'tasks:list' %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+# Secrets — never commit the real environment file
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+
+# Local data and build output
+data/
+staticfiles/
+*.sqlite3
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/

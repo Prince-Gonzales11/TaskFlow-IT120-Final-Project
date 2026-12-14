@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block auth_content %}
+<div class="auth-page">
+  <section class="auth-hero">
+    <a class="brand" href="/"><span class="brand-mark">✓</span>TaskFlow</a>
+    <div>
+      <h1>Join your team<br>on TaskFlow.</h1>
+      <p>Create an account so teammates can assign tasks to you. You'll be notified whenever one of your tasks changes.</p>
+    </div>
+    <div class="foot">IT 120 Final Project · Dockerized Task Management System</div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <h2>Create an account</h2>
+      <p class="lead">It takes less than a minute.</p>
+      <form method="post" class="form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<ul class="messages"><li class="error">{{ form.non_field_errors|join:" " }}</li></ul>{% endif %}
+        {% include "partials/field.html" with field=form.username %}
+        <div class="form-row">
+          {% include "partials/field.html" with field=form.first_name %}
+          {% include "partials/field.html" with field=form.last_name %}
+        </div>
+        {% include "partials/field.html" with field=form.email %}
+        {% include "partials/field.html" with field=form.password1 %}
+        {% include "partials/field.html" with field=form.password2 %}
+        <button class="btn btn-primary" type="submit">Create account</button>
+      </form>
+      <p class="switch">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

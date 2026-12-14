@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Log in{% endblock %}
+{% block auth_content %}
+<div class="auth-page">
+  <section class="auth-hero">
+    <a class="brand" href="/"><span class="brand-mark">✓</span>TaskFlow</a>
+    <div>
+      <h1>Plan the work.<br>Track the progress.</h1>
+      <p>A simple task management system for teams — create tasks, assign them to teammates and follow every update.</p>
+      <ul>
+        <li>Create, assign and prioritise tasks</li>
+        <li>Kanban board with To Do, In Progress and Done</li>
+        <li>Automatic notifications and activity history</li>
+        <li>Runs anywhere with Docker</li>
+      </ul>
+    </div>
+    <div class="foot">IT 120 Final Project · Dockerized Task Management System</div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="lead">Log in to your TaskFlow account.</p>
+      {% include "partials/messages.html" %}
+      <form method="post" class="form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<ul class="messages"><li class="error">{{ form.non_field_errors|join:" " }}</li></ul>{% endif %}
+        {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary" type="submit">Log in</button>
+      </form>
+      <p class="switch">No account yet? <a href="{% url 'signup' %}">Create one</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

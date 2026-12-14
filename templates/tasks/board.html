@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load task_extras %}
+{% block title %}Task Board{% endblock %}
+{% block heading %}Task Board{% endblock %}
+{% block subtitle %}<div class="subtitle">Move tasks across columns to update their status — every move notifies the team.</div>{% endblock %}
+{% block actions %}
+  {% if only_mine %}<a class="btn" href="{% url 'tasks:board' %}">Show all tasks</a>{% else %}<a class="btn" href="{% url 'tasks:board' %}?mine=1">Only my tasks</a>{% endif %}
+  <a class="btn btn-primary" href="{% url 'tasks:create' %}">+ New Task</a>
+{% endblock %}
+{% block content %}
+<div class="board">
+  {% for column in columns %}
+  <section class="column">
+    <div class="column-header"><span><span class="pill status-{{ column.value }}">{{ column.label }}</span></span><span class="count">{{ column.tasks|length }}</span></div>
+    {% for task in column.tasks %}
+    <article class="task-card prio-{{ task.priority }}">
+      <span class="pill priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+      <a class="title" href="{{ task.get_absolute_url }}">{{ task.title }}</a>
+      <div class="meta">
+        {% include "partials/person.html" with person=task.assigned_to %}
+        {% include "partials/due.html" %}
+      </div>
+      {% if task.user_can_edit %}
+      <div class="moves">
+        {% for value, label in statuses %}{% if value != task.status %}
+        <form method="post" action="{% url 'tasks:change_status' task.pk %}" class="inline-form">
+          {% csrf_token %}<input type="hidden" name="status" value="{{ value }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="btn btn-sm" type="submit">→ {{ label }}</button>
+        </form>
+        {% endif %}{% endfor %}
+      </div>
+      {% endif %}
+    </article>
+    {% empty %}
+    <div class="empty small">No tasks here.</div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

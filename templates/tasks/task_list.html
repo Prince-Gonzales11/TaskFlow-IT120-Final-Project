@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load task_extras %}
+{% block title %}All Tasks{% endblock %}
+{% block heading %}All Tasks{% endblock %}
+{% block subtitle %}<div class="subtitle">{{ page.paginator.count }} task{{ page.paginator.count|pluralize }} found</div>{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'tasks:create' %}">+ New Task</a>{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:18px">
+  <form method="get" class="filters">
+    <div><label for="{{ form.q.id_for_label }}">Search</label>{{ form.q }}</div>
+    <div><label for="{{ form.scope.id_for_label }}">Show</label>{{ form.scope }}</div>
+    <div><label for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</div>
+    <div><label for="{{ form.priority.id_for_label }}">Priority</label>{{ form.priority }}</div>
+    <div><label for="{{ form.sort.id_for_label }}">Sort by</label>{{ form.sort }}</div>
+    <div style="display:flex;gap:6px"><button class="btn btn-primary" type="submit">Filter</button><a class="btn btn-ghost" href="{% url 'tasks:list' %}">Reset</a></div>
+  </form>
+</div>
+
+<div class="card">
+  {% if page.object_list %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Task</th><th>Status</th><th>Priority</th><th>Assigned to</th><th>Due date</th><th>Created by</th></tr></thead>
+    <tbody>
+      {% for task in page.object_list %}
+      <tr>
+        <td><a class="task-title" href="{{ task.get_absolute_url }}">{{ task.title }}</a></td>
+        <td><span class="pill status-{{ task.status }}">{{ task.get_status_display }}</span></td>
+        <td><span class="pill priority-{{ task.priority }}">{{ task.get_priority_display }}</span></td>
+        <td>{% include "partials/person.html" with person=task.assigned_to %}</td>
+        <td>{% include "partials/due.html" %}</td>
+        <td class="muted small">{{ task.created_by|display_name }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% include "partials/pagination.html" %}
+  {% else %}
+  <div class="empty">No tasks match these filters. <a href="{% url 'tasks:create' %}">Create a task</a>.</div>
+  {% endif %}
+</div>
+{% endblock %}

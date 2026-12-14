@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% load task_extras %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block heading %}{{ task.title }}{% endblock %}
+{% block subtitle %}<div class="subtitle">Task #{{ task.pk }} · created {{ task.created_at|date:"M d, Y H:i" }} by {{ task.created_by|display_name }}</div>{% endblock %}
+{% block actions %}
+  {% if can_edit %}<a class="btn" href="{% url 'tasks:edit' task.pk %}">Edit</a>{% endif %}
+  {% if can_delete %}<a class="btn btn-danger" href="{% url 'tasks:delete' task.pk %}">Delete</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div class="stack">
+    <div class="card">
+      <dl class="detail-meta">
+        <dt>Status</dt><dd><span class="pill status-{{ task.status }}">{{ task.get_status_display }}</span>{% if task.completed_at %} <span class="muted small">completed {{ task.completed_at|date:"M d, Y H:i" }}</span>{% endif %}</dd>
+        <dt>Priority</dt><dd><span class="pill priority-{{ task.priority }}">{{ task.get_priority_display }}</span></dd>
+        <dt>Assigned to</dt><dd>{% include "partials/person.html" with person=task.assigned_to %}</dd>
+        <dt>Created by</dt><dd>{% include "partials/person.html" with person=task.created_by %}</dd>
+        <dt>Due date</dt><dd>{% include "partials/due.html" %}</dd>
+        <dt>Last updated</dt><dd class="muted">{{ task.updated_at|timesince }} ago</dd>
+      </dl>
+      {% if can_edit %}
+      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0">
+      <div class="field-label">Quick status update</div>
+      <div class="status-switch">
+        {% for value, label in statuses %}
+        <form method="post" action="{% url 'tasks:change_status' task.pk %}" class="inline-form">
+          {% csrf_token %}<input type="hidden" name="status" value="{{ value }}">
+          <button class="btn btn-sm{% if value == task.status %} is-current{% endif %}" type="submit" {% if value == task.status %}disabled{% endif %}>{{ label }}</button>
+        </form>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Description</h2></div>
+      {% if task.description %}<div class="description">{{ task.description }}</div>{% else %}<p class="muted">No description provided.</p>{% endif %}
+    </div>
+
+    <div class="card" id="comments">
+      <div class="card-header"><h2>Comments <span class="muted small">({{ comments|length }})</span></h2></div>
+      {% for comment in comments %}
+      <div class="comment">
+        <span class="avatar lg">{{ comment.author|initials }}</span>
+        <div class="body">
+          <div class="head"><strong>{{ comment.author|display_name }}</strong>{{ comment.created_at|timesince }} ago</div>
+          <p>{{ comment.body }}</p>
+        </div>
+      </div>
+      {% empty %}<p class="muted">No comments yet.</p>{% endfor %}
+      <form method="post" action="{% url 'tasks:comment_add' task.pk %}" class="form" style="margin-top:14px">
+        {% csrf_token %}
+        {% include "partials/field.html" with field=comment_form.body %}
+        <button class="btn btn-primary" type="submit">Post comment</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Activity history</h2><span class="muted small">via Observer pattern</span></div>
+    {% if activity %}
+    <ul class="timeline">
+      {% for log in activity %}
+      <li class="ev-{{ log.event_type }}">{{ log.description }}<span class="when">{{ log.created_at|date:"M d, Y H:i" }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="empty">No activity recorded.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

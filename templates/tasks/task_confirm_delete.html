@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete task{% endblock %}
+{% block heading %}Delete task{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px">
+  <p>Are you sure you want to delete <strong>“{{ task.title }}”</strong>?</p>
+  <p class="muted small">The task and its comments will be removed. The activity log and notifications keep a record that it was deleted, and the assignee will be notified.</p>
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Yes, delete it</button>
+    <a class="btn btn-ghost" href="{{ task.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

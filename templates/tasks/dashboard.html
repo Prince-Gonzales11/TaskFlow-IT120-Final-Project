@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% load task_extras %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Good day, {{ user.first_name|default:user.username }}{% endblock %}
+{% block subtitle %}<div class="subtitle">Here's what's happening with your team's tasks.</div>{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'tasks:create' %}">+ New Task</a>{% endblock %}
+{% block content %}
+<section class="stats">
+  <div class="stat total"><div class="label">Total tasks</div><div class="value">{{ stats.total }}</div></div>
+  <div class="stat todo"><div class="label">To Do</div><div class="value">{{ stats.todo }}</div></div>
+  <div class="stat progress"><div class="label">In Progress</div><div class="value">{{ stats.in_progress }}</div></div>
+  <div class="stat done"><div class="label">Done</div><div class="value">{{ stats.done }}</div></div>
+  <div class="stat overdue"><div class="label">Overdue</div><div class="value">{{ stats.overdue }}</div></div>
+</section>
+
+<div class="card" style="margin-bottom:18px">
+  <div class="card-header"><h2>Team progress</h2><span class="muted small">{{ stats.done }} of {{ stats.total }} tasks completed · {{ stats.completion_rate }}%</span></div>
+  <div class="progress-bar"><span style="width: {{ stats.completion_rate }}%"></span></div>
+</div>
+
+<div class="grid-2">
+  <div class="stack">
+    <div class="card">
+      <div class="card-header"><h2>My open tasks <span class="muted small">({{ stats.mine_open }})</span></h2><a class="small" href="{% url 'tasks:list' %}?scope=assigned">View all →</a></div>
+      {% if my_tasks %}
+      <ul class="task-rows">
+        {% for task in my_tasks %}
+        <li>
+          <span class="pill priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+          <a class="title" href="{{ task.get_absolute_url }}">{{ task.title }}</a>
+          <span class="pill status-{{ task.status }}">{{ task.get_status_display }}</span>
+          {% include "partials/due.html" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="empty">Nothing assigned to you right now. 🎉</div>{% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Overdue tasks</h2><a class="small" href="{% url 'tasks:list' %}?scope=overdue">View all →</a></div>
+      {% if overdue_tasks %}
+      <ul class="task-rows">
+        {% for task in overdue_tasks %}
+        <li>
+          <a class="title" href="{{ task.get_absolute_url }}">{{ task.title }}</a>
+          {% include "partials/person.html" with person=task.assigned_to %}
+          {% include "partials/due.html" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="empty">No overdue tasks. The team is on track.</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Recent activity</h2><span class="muted small">recorded by ActivityLogObserver</span></div>
+    {% if recent_activity %}
+    <ul class="timeline">
+      {% for log in recent_activity %}
+      <li class="ev-{{ log.event_type }}">
+        {% if log.task_id %}<a href="{% url 'tasks:detail' log.task_id %}" style="color:inherit">{{ log.description }}</a>{% else %}{{ log.description }}{% endif %}
+        <span class="when">{{ log.created_at|timesince }} ago</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="empty">No activity yet. Create your first task!</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

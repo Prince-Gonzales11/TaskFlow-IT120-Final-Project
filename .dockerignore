@@ -1,0 +1,19 @@
+# Files that are NOT copied into the Docker image (smaller, safer image)
+.git
+.gitignore
+.gitattributes
+.env
+**/__pycache__
+**/*.pyc
+venv/
+.venv/
+env/
+data/
+staticfiles/
+*.sqlite3
+docs/
+README.md
+docker-compose*.yml
+.DS_Store
+.vscode/
+.idea/

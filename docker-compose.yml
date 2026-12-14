@@ -1,0 +1,97 @@
+# =============================================================================
+# TaskFlow — Docker Compose configuration
+#
+#   Browser ──(localhost:8000)──▶ web (Django + Gunicorn) ──(taskflow_net)──▶ db (PostgreSQL)
+#                                                                              │
+#                                                               taskflow_postgres_data (volume)
+#
+# Start everything:   docker compose up --build -d
+# Stop everything:    docker compose down          (data is KEPT in the volume)
+# Optional DB viewer: docker compose --profile tools up -d   -> http://localhost:8080
+# =============================================================================
+name: taskflow
+
+services:
+  # ---------------------------------------------------------------------------
+  # Service 1: PostgreSQL database
+  # ---------------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: taskflow_db
+    restart: unless-stopped
+    environment:
+      # Values come from the .env file (never hard-coded here)
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in the .env file}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in the .env file}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file}
+      TZ: ${TIME_ZONE:-Asia/Manila}
+    volumes:
+      # Named volume: database files survive `docker compose down` and container removal
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - taskflow_net
+    # No "ports:" on purpose — the database is reachable only from inside
+    # the Compose network, not from the host or the internet.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # Service 2: Django web application
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: taskflow-web:1.0
+    container_name: taskflow_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # "db" is the service name above — Docker's internal DNS resolves it
+      # to the database container's IP address on taskflow_net.
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      # Observer pattern: observers to attach. Taken from .env; can be overridden
+      # for one run without opening .env, e.g. in PowerShell:
+      #   $env:TASK_OBSERVERS="activity_log,notification"; docker compose up -d
+      TASK_OBSERVERS: ${TASK_OBSERVERS:-activity_log,notification,email}
+    ports:
+      # HOST_PORT:CONTAINER_PORT  -> open http://localhost:8000 in the browser
+      - "${WEB_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy   # start only after PostgreSQL is ready
+    networks:
+      - taskflow_net
+
+  # ---------------------------------------------------------------------------
+  # Optional service: Adminer (web-based database viewer)
+  # Not started by default. Run: docker compose --profile tools up -d
+  # Login -> System: PostgreSQL, Server: db, and the user/password from .env
+  # ---------------------------------------------------------------------------
+  adminer:
+    image: adminer:latest
+    container_name: taskflow_adminer
+    profiles: ["tools"]
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "${ADMINER_PORT:-8080}:8080"
+    depends_on:
+      - db
+    networks:
+      - taskflow_net
+
+volumes:
+  postgres_data:
+    name: taskflow_postgres_data
+
+networks:
+  taskflow_net:
+    name: taskflow_net
+    driver: bridge

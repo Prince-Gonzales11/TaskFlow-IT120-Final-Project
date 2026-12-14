@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}System Info{% endblock %}
+{% block heading %}System Information{% endblock %}
+{% block subtitle %}<div class="subtitle">Proof that the web container is talking to the database container, and which observers are active.</div>{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div class="stack">
+    <div class="card">
+      <div class="card-header"><h2>Web application container</h2></div>
+      <dl class="kv">
+        <dt>Container hostname</dt><dd><code>{{ container_hostname }}</code></dd>
+        <dt>Python / Django</dt><dd>Python {{ python_version }} · Django {{ django_version }}</dd>
+        <dt>Debug mode</dt><dd>{{ debug|yesno:"On,Off" }}</dd>
+        <dt>Server time</dt><dd>{{ now|date:"M d, Y H:i:s" }} ({{ time_zone }})</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Database container</h2>{% if db.connected %}<span class="ok">● Connected</span>{% else %}<span class="bad">● Unreachable</span>{% endif %}</div>
+      <dl class="kv">
+        <dt>Engine</dt><dd>{{ db.engine }}</dd>
+        <dt>Host (service name)</dt><dd><code>{{ db.host }}</code></dd>
+        <dt>Port</dt><dd>{{ db.port }}</dd>
+        <dt>Database</dt><dd>{{ db.name }}</dd>
+        <dt>Server version</dt><dd class="small">{{ db.server_version|default:"—" }}</dd>
+        {% if db.error %}<dt>Error</dt><dd class="bad small">{{ db.error }}</dd>{% endif %}
+      </dl>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Stored records</h2><span class="muted small">persisted in the Docker volume</span></div>
+      <dl class="kv">{% for label, value in counts.items %}<dt>{{ label }}</dt><dd><strong>{{ value }}</strong></dd>{% endfor %}</dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Observer pattern</h2></div>
+    <p class="small muted" style="margin-top:0">Subject: <code>TaskEventPublisher</code> · configured by <code>TASK_OBSERVERS={{ observer_setting }}</code></p>
+    <ul class="observer-list">
+      {% for o in observers %}<li><strong>{{ o.name }}</strong><div class="small muted">{{ o.doc }}</div></li>
+      {% empty %}<li>No observers attached.</li>{% endfor %}
+    </ul>
+    <p class="small muted">E-mail backend: <code>{{ email_backend }}</code> — with the console backend, e-mails appear in <code>docker compose logs web</code>.</p>
+  </div>
+</div>
+{% endblock %}

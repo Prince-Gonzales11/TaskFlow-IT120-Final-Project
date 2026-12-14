@@ -1,0 +1,1 @@
+{% if task.due_date %}<span class="due{% if task.is_overdue %} overdue{% elif task.is_due_soon %} soon{% endif %}">{% if task.is_overdue %}Overdue · {% endif %}{{ task.due_date|date:"M d, Y" }}</span>{% else %}<span class="due">No due date</span>{% endif %}

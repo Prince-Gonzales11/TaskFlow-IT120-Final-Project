@@ -1,0 +1,2 @@
+{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Not allowed · TaskFlow</title><link rel="stylesheet" href="{% static 'css/style.css' %}"></head>
+<body><div class="error-page"><div class="code">403</div><h2>You can't do that</h2><p class="muted">{% if exception %}{{ exception }}{% else %}You don't have permission to perform this action.{% endif %}</p><a class="btn btn-primary" href="/">Back to dashboard</a></div></body></html>
